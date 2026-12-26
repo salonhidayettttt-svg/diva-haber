@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Şehir Vitrin" />
+  <link id="appleIcon" rel="apple-touch-icon" href="https://ui-avatars.com/api/?name=SV&background=2563eb&color=fff&size=512" />
+  <link id="manifestLink" rel="manifest" href="" />
   <title>Şehir Vitrin | İşletmeler, Haberler & Keşfet</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -22,7 +27,7 @@
       --radius: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
     a { text-decoration: none; color: inherit; }
     button { cursor: pointer; border: none; background: none; font-family: inherit; }
     .hidden { display: none !important; }
@@ -35,7 +40,8 @@
       padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.1rem; color: var(--primary); cursor: pointer; }
-    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
       position: relative; width: 38px; height: 38px; border-radius: 50%;
       background: #f3f4f6; display: flex; align-items: center; justify-content: center;
@@ -54,11 +60,11 @@
     /* Container */
     .container { max-width: 680px; margin: 0 auto; padding: 14px; }
 
-    /* Role Tabs */
+    /* Banner */
     .top-banner {
       background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff;
       border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .top-banner h2 { font-size: 1.1rem; margin-bottom: 4px; }
     .top-banner p { font-size: 0.85rem; opacity: 0.9; }
@@ -98,7 +104,14 @@
       background: #fef3c7; color: #b45309; font-size: 11px; font-weight: 700;
       padding: 2px 8px; border-radius: 99px;
     }
-    .post-img { width: 100%; max-height: 420px; object-fit: cover; display: block; background: #111; }
+    .post-media-wrap { position: relative; user-select: none; }
+    .post-img { width: 100%; max-height: 440px; object-fit: cover; display: block; background: #111; }
+    .heart-burst {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      pointer-events: none; opacity: 0; transform: scale(0.5); transition: 0.25s ease;
+    }
+    .heart-burst.show { opacity: 1; transform: scale(1.15); }
+    .heart-burst i { font-size: 5rem; color: rgba(255,255,255,0.95); filter: drop-shadow(0 6px 18px rgba(0,0,0,0.45)); }
     .post-body { padding: 12px 14px; }
     .post-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
     .post-desc { font-size: 0.9rem; color: #374151; line-height: 1.45; }
@@ -112,10 +125,9 @@
       display: inline-flex; align-items: center; gap: 5px;
       font-size: 0.88rem; font-weight: 600; color: #374151;
     }
-    .action-btn.active { color: var(--danger); }
-    .action-btn.saved { color: var(--primary); }
+    .action-btn.liked i { color: var(--danger); }
+    .action-btn.saved i { color: var(--primary); }
 
-    /* Stars */
     .stars { color: #f59e0b; font-size: 0.9rem; }
 
     /* Forms */
@@ -131,7 +143,7 @@
 
     /* Instagram-style Profile */
     .profile-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
-    .profile-stats { display: flex; gap: 18px; margin-top: 8px; text-align: center; }
+    .profile-stats { display: flex; gap: 16px; margin-top: 8px; text-align: center; flex-wrap: wrap; }
     .stat-box strong { display: block; font-size: 1.05rem; }
     .stat-box span { font-size: 0.78rem; color: var(--muted); }
     .ig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 12px; }
@@ -189,9 +201,13 @@
 
   <header>
     <div class="brand" onclick="goTab('feed')">
-      <i class="fa-solid fa-store"></i> Şehir Vitrin
+      <img id="headerAppLogo" src="https://ui-avatars.com/api/?name=SV&background=2563eb&color=fff" alt="Logo" />
+      <span>Şehir Vitrin</span>
     </div>
     <div class="header-actions">
+      <button id="installAppBtn" class="btn btn-primary btn-sm" onclick="installPWA()">
+        <i class="fa-solid fa-download"></i> Ana Ekrana Ekle
+      </button>
       <div class="visit-pill" title="Toplam Ziyaret"><i class="fa-solid fa-eye"></i> <span id="visitCountTop">8549</span></div>
       <button class="icon-btn" onclick="openNotifications()" title="Bildirimler">
         <i class="fa-solid fa-bell"></i>
@@ -204,7 +220,7 @@
   </header>
 
   <main class="container">
-    <!-- FEED VIEW (HALK) -->
+    <!-- FEED VIEW -->
     <section id="view-feed">
       <div class="top-banner">
         <div>
@@ -216,6 +232,15 @@
         </button>
       </div>
       <div id="feedList"></div>
+    </section>
+
+    <!-- COLLECTIONS VIEW (KOLEKSİYONLARIM) -->
+    <section id="view-collections" class="hidden">
+      <div class="card card-pad">
+        <h3><i class="fa-solid fa-bookmark" style="color:var(--primary);"></i> Koleksiyonlarım</h3>
+        <p style="font-size:0.84rem;color:var(--muted);">Kaydettiğiniz haber ve işletmeler burada kalıcı olarak durur.</p>
+      </div>
+      <div id="collectionsList"></div>
     </section>
 
     <!-- BUSINESSES LIST VIEW -->
@@ -230,7 +255,7 @@
       <div id="businessesList"></div>
     </section>
 
-    <!-- PROFILE VIEW (Instagram Style for Business & Admin ONLY) -->
+    <!-- PROFILE VIEW -->
     <section id="view-profile" class="hidden">
       <div class="card card-pad" id="profileContent"></div>
     </section>
@@ -244,7 +269,6 @@
             <button class="btn btn-outline btn-sm" id="btnShowBiz" onclick="switchAuthType('biz')">İşletme Giriş / Kayıt</button>
           </div>
 
-          <!-- HALK AUTH -->
           <div id="halkAuthBox">
             <h3 style="margin-bottom:10px;">Halk Hesabı</h3>
             <div class="field"><label>Ad Soyad</label><input id="hName" placeholder="Örn: Ahmet Yılmaz" /></div>
@@ -259,13 +283,12 @@
             </button>
           </div>
 
-          <!-- BUSINESS AUTH -->
           <div id="bizAuthBox" class="hidden">
             <h3 style="margin-bottom:10px;">İşletme Hesabı</h3>
             <div class="field"><label>İşletme Adı</label><input id="bName" placeholder="Örn: Deva Cafe" /></div>
             <div class="field"><label>İşletme Sahibi Ad Soyad</label><input id="bOwner" placeholder="Örn: Mehmet Demir" /></div>
             <div class="field"><label>Cep Telefonu</label><input id="bPhone" placeholder="05xx xxx xx xx" /></div>
-            <div class="field"><label>Konum / Adres (İsteğe Bağlı)</label><input id="bLoc" placeholder="İlçe / Mahalle / Adres" /></div>
+            <div class="field"><label>Konum / Adres</label><input id="bLoc" placeholder="İlçe / Mahalle / Adres" /></div>
             <div class="grid-2">
               <button class="btn btn-primary btn-block" onclick="loginBiz()">Giriş Yap</button>
               <button class="btn btn-success btn-block" onclick="registerBiz()">İşletme Kaydı Oluştur</button>
@@ -274,7 +297,6 @@
         </div>
       </div>
 
-      <!-- LOGGED IN USER DASHBOARD -->
       <div id="loggedInWrap" class="hidden">
         <div class="card card-pad">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -286,7 +308,6 @@
           </div>
         </div>
 
-        <!-- BUSINESS ACTIONS -->
         <div id="bizDashboard" class="hidden">
           <div class="card card-pad">
             <h3 style="margin-bottom:10px;">Yeni Haber / Poster Yayınla</h3>
@@ -345,11 +366,10 @@
           <button class="admin-tab" onclick="switchAdminTab('biz', this)">İşletmeler</button>
           <button class="admin-tab" onclick="switchAdminTab('halk', this)">Halk (Şifreler)</button>
           <button class="admin-tab" onclick="switchAdminTab('notif', this)">Bildirim Gönder</button>
-          <button class="admin-tab" onclick="switchAdminTab('profile', this)">Profilim & Mesaj Ayarı</button>
+          <button class="admin-tab" onclick="switchAdminTab('profile', this)">Profilim & Uygulama Logosu</button>
           <button class="admin-tab" onclick="switchAdminTab('complaints', this)">Şikayetler</button>
         </div>
 
-        <!-- Admin Tab: Posts -->
         <div id="atab-posts">
           <div class="card card-pad">
             <h4 style="margin-bottom:8px;">Admin Adına Haber / Gönderi Yükle</h4>
@@ -361,34 +381,27 @@
           <div id="adminPostsList"></div>
         </div>
 
-        <!-- Admin Tab: Businesses -->
         <div id="atab-biz" class="hidden">
           <div class="card card-pad table-wrap" id="adminBizTable"></div>
         </div>
 
-        <!-- Admin Tab: Halk (with Passwords for Forgot Password) -->
         <div id="atab-halk" class="hidden">
           <div class="card card-pad table-wrap" id="adminHalkTable"></div>
         </div>
 
-        <!-- Admin Tab: Send Notification -->
         <div id="atab-notif" class="hidden">
           <div class="card card-pad">
             <h4 style="margin-bottom:10px;">Kullanıcıya Özel Bildirim / Mesaj Gönder</h4>
-            <div class="field">
-              <label>Alıcı Seçin</label>
-              <select id="notifTarget"></select>
-            </div>
+            <div class="field"><label>Alıcı Seçin</label><select id="notifTarget"></select></div>
             <div class="field"><label>Başlık</label><input id="notifTitle" placeholder="Örn: Hesabınız Onaylandı" /></div>
             <div class="field"><label>Mesaj İçeriği</label><textarea id="notifBody" placeholder="Mesajınızı yazın..."></textarea></div>
             <button class="btn btn-primary btn-block" onclick="sendCustomNotification()">Bildirim & Mesaj Gönder</button>
           </div>
         </div>
 
-        <!-- Admin Tab: Admin Profile (Instagram Style) -->
         <div id="atab-profile" class="hidden">
           <div class="card card-pad">
-            <h4 style="margin-bottom:10px;">Admin Instagram Tarzı Profil Ayarları</h4>
+            <h4 style="margin-bottom:10px;">Admin Instagram Tarzı Profil & Uygulama Logosu</h4>
             <div class="field"><label>Görünecek İsim</label><input id="apName" /></div>
             <div class="field"><label>Biyografi</label><textarea id="apBio"></textarea></div>
             <div class="grid-2">
@@ -398,11 +411,15 @@
               <div class="field"><label>Gönderi Sayısı</label><input id="apPosts" type="number" /></div>
             </div>
             <div class="field"><label>Profil Fotoğrafı Yükle (ImgBB)</label><input id="apFile" type="file" accept="image/*" /></div>
-            <button class="btn btn-success btn-block" onclick="saveAdminProfile()">Profili Kaydet</button>
+            <div class="field">
+              <label>Uygulama Logosu (Ana Ekrana Ekle İkonu - ImgBB)</label>
+              <input id="appLogoFile" type="file" accept="image/*" />
+              <small style="color:var(--muted);">Yüklediğiniz görsel Ana Ekrana Ekle / PWA ikonunda kullanılır.</small>
+            </div>
+            <button class="btn btn-success btn-block" onclick="saveAdminProfile()">Profili & Logoyu Kaydet</button>
           </div>
         </div>
 
-        <!-- Admin Tab: Complaints -->
         <div id="atab-complaints" class="hidden">
           <div id="adminComplaintsList"></div>
         </div>
@@ -410,11 +427,10 @@
     </section>
   </main>
 
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-feed" onclick="goTab('feed')"><i class="fa-solid fa-house"></i><span>Keşfet</span></button>
+    <button class="nav-item" id="nav-collections" onclick="goTab('collections')"><i class="fa-solid fa-bookmark"></i><span>Koleksiyonum</span></button>
     <button class="nav-item" id="nav-businesses" onclick="goTab('businesses')"><i class="fa-solid fa-shop"></i><span>İşletmeler</span></button>
-    <button class="nav-item" id="nav-profile" onclick="openAdminProfile()"><i class="fa-solid fa-user-tie"></i><span>Admin Profil</span></button>
     <button class="nav-item" id="nav-auth" onclick="goTab('auth')"><i class="fa-solid fa-user"></i><span>Hesap</span></button>
   </nav>
 
@@ -459,7 +475,6 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // --- CONFIG ---
     const WA_NUMBER = "905518329861";
     const ADMIN_PASS = "450450";
     const IMGBB_KEY = "dc44fe25a5e722799bfa50d794c993d5";
@@ -475,9 +490,12 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
-    // --- STATE ---
     let currentUser = JSON.parse(localStorage.getItem("sv_user") || "null");
-    let adminUnlocked = false;
+    let likedIds = new Set(JSON.parse(localStorage.getItem("sv_liked") || "[]"));
+    let savedIds = new Set(JSON.parse(localStorage.getItem("sv_saved") || "[]"));
+    let followingIds = new Set(JSON.parse(localStorage.getItem("sv_following") || "[]"));
+    let deferredPrompt = null;
+
     let activePostIdForReview = null;
     let allPosts = [];
     let allBiz = [];
@@ -486,21 +504,62 @@
       name: "Yönetici",
       bio: "Resmi Platform Yöneticisi",
       avatar: "https://ui-avatars.com/api/?name=Admin&background=2563eb&color=fff",
+      appLogo: "https://ui-avatars.com/api/?name=SV&background=2563eb&color=fff&size=512",
       followers: 1200,
       views: 8549,
       saves: 340,
       posts: 0
     };
 
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function applyManifestLogo(logoUrl) {
+      const url = logoUrl || adminProfile.appLogo;
+      document.getElementById("headerAppLogo").src = url;
+      document.getElementById("appleIcon").href = url;
+      const manifest = {
+        name: "Şehir Vitrin",
+        short_name: "Şehir Vitrin",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#ffffff",
+        theme_color: "#2563eb",
+        icons: [
+          { src: url, sizes: "192x192", type: "image/png" },
+          { src: url, sizes: "512x512", type: "image/png" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      document.getElementById("manifestLink").href = URL.createObjectURL(blob);
+    }
+
+    async function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        showToast("Tarayıcı menüsünden 'Ana Ekrana Ekle' ile kurabilirsiniz.");
+      }
+    }
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 2600);
+      setTimeout(() => t.classList.add("hidden"), 2500);
     }
-
     function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
     function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function persistLocalSets() {
+      localStorage.setItem("sv_liked", JSON.stringify([...likedIds]));
+      localStorage.setItem("sv_saved", JSON.stringify([...savedIds]));
+      localStorage.setItem("sv_following", JSON.stringify([...followingIds]));
+    }
 
     async function uploadImgBB(file) {
       if (!file) return "";
@@ -511,21 +570,17 @@
       return data?.data?.url || "";
     }
 
-    // --- INIT & REALTIME ---
     async function init() {
-      // Request browser notification permission
+      applyManifestLogo(adminProfile.appLogo);
+
       if ("Notification" in window && Notification.permission === "default") {
         Notification.requestPermission().catch(() => {});
       }
 
-      // Visit Counter (starts at 8549)
       const statsRef = db.collection("settings").doc("site");
       const snap = await statsRef.get();
-      if (!snap.exists) {
-        await statsRef.set({ visits: 8549 });
-      } else {
-        await statsRef.update({ visits: firebase.firestore.FieldValue.increment(1) });
-      }
+      if (!snap.exists) await statsRef.set({ visits: 8549 });
+      else await statsRef.update({ visits: firebase.firestore.FieldValue.increment(1) });
       statsRef.onSnapshot(doc => {
         const v = doc.data()?.visits ?? 8549;
         document.getElementById("visitCountTop").textContent = v;
@@ -533,22 +588,24 @@
         document.getElementById("editVisitInput").value = v;
       });
 
-      // Admin Profile
       const apRef = db.collection("settings").doc("adminProfile");
       apRef.onSnapshot(doc => {
         if (doc.exists) {
           adminProfile = { ...adminProfile, ...doc.data() };
-          document.getElementById("headerAdminAvatar").src = adminProfile.avatar || "https://ui-avatars.com/api/?name=Admin&background=2563eb&color=fff";
+          document.getElementById("headerAdminAvatar").src = adminProfile.avatar;
+          applyManifestLogo(adminProfile.appLogo);
           document.getElementById("apName").value = adminProfile.name || "";
           document.getElementById("apBio").value = adminProfile.bio || "";
           document.getElementById("apFollowers").value = adminProfile.followers || 0;
           document.getElementById("apViews").value = adminProfile.views || 0;
           document.getElementById("apSaves").value = adminProfile.saves || 0;
           document.getElementById("apPosts").value = adminProfile.posts || 0;
+          if (!document.getElementById("view-profile").classList.contains("hidden") && window._lastProfileType === "admin") {
+            openAdminProfile();
+          }
         }
       });
 
-      // Businesses
       db.collection("businesses").onSnapshot(snap => {
         allBiz = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderBusinesses();
@@ -556,21 +613,19 @@
         populateNotifTargets();
       });
 
-      // Halk
       db.collection("halk").onSnapshot(snap => {
         allHalk = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderAdminHalk();
         populateNotifTargets();
       });
 
-      // Posts
       db.collection("posts").orderBy("createdAt", "desc").onSnapshot(snap => {
         allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderFeed();
+        renderCollections();
         renderAdminPosts();
       });
 
-      // Complaints
       db.collection("complaints").orderBy("createdAt", "desc").onSnapshot(snap => {
         const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         document.getElementById("adminComplaintsList").innerHTML = list.length
@@ -585,13 +640,11 @@
     }
 
     function handleHash() {
-      if (location.hash === "#admin") {
-        goTab("admin");
-      }
+      if (location.hash === "#admin") goTab("admin");
     }
 
     function goTab(tab) {
-      ["feed", "businesses", "profile", "auth", "admin"].forEach(t => {
+      ["feed", "collections", "businesses", "profile", "auth", "admin"].forEach(t => {
         document.getElementById("view-" + t).classList.add("hidden");
         const nav = document.getElementById("nav-" + t);
         if (nav) nav.classList.remove("active");
@@ -599,60 +652,81 @@
       document.getElementById("view-" + tab).classList.remove("hidden");
       const activeNav = document.getElementById("nav-" + tab);
       if (activeNav) activeNav.classList.add("active");
+      if (tab === "collections") renderCollections();
       if (tab === "admin" && location.hash !== "#admin") location.hash = "#admin";
     }
 
-    // --- FEED RENDER ---
+    function buildPostCardHTML(p) {
+      const biz = allBiz.find(b => b.id === p.authorId);
+      if (biz && biz.banned) return "";
+      const isAdminPost = p.authorType === "admin";
+      const authorName = isAdminPost ? adminProfile.name : (biz?.name || p.authorName || "İşletme");
+      const authorAvatar = isAdminPost ? adminProfile.avatar : `https://ui-avatars.com/api/?name=${encodeURIComponent(authorName)}&background=0f172a&color=fff`;
+      const hasBlue = isAdminPost || (biz && biz.blueTick);
+      const avgStar = p.ratingCount ? (p.ratingSum / p.ratingCount).toFixed(1) : "0.0";
+      const isLiked = likedIds.has(p.id);
+      const isSaved = savedIds.has(p.id);
+
+      return `
+        <article class="card">
+          <div class="post-header">
+            <div class="post-user" onclick="${isAdminPost ? "openAdminProfile()" : `openBizProfile('${p.authorId}')`}">
+              <img class="avatar" src="${authorAvatar}" />
+              <div>
+                <div class="name-row">
+                  ${authorName}
+                  ${hasBlue ? `<i class="fa-solid fa-circle-check blue-tick"></i>` : ""}
+                </div>
+                <div style="font-size:0.75rem;color:var(--muted);">${p.location || (biz?.location || "Konum belirtilmedi")}</div>
+              </div>
+            </div>
+            ${p.sponsored ? `<span class="sponsor-tag"><i class="fa-solid fa-star"></i> Sponsorlu</span>` : ""}
+          </div>
+          <div class="post-media-wrap" ondblclick="toggleLikePost('${p.id}', true)">
+            ${p.imageUrl ? `<img class="post-img" src="${p.imageUrl}" loading="lazy" />` : ""}
+            <div class="heart-burst" id="burst_${p.id}"><i class="fa-solid fa-heart"></i></div>
+          </div>
+          <div class="post-body" ondblclick="toggleLikePost('${p.id}', true)">
+            <div class="post-title">${p.title || ""}</div>
+            <div class="post-desc">${p.desc || ""}</div>
+            <div class="post-meta">
+              <span class="stars"><i class="fa-solid fa-star"></i> ${avgStar} (${p.ratingCount || 0})</span>
+              <span><i class="fa-solid fa-eye"></i> ${p.views || 0} izlenme</span>
+            </div>
+          </div>
+          <div class="post-actions">
+            <div class="action-group">
+              <button class="action-btn ${isLiked ? "liked" : ""}" onclick="toggleLikePost('${p.id}', false)">
+                <i class="${isLiked ? "fa-solid" : "fa-regular"} fa-heart"></i> ${p.likes || 0}
+              </button>
+              <button class="action-btn ${isSaved ? "saved" : ""}" onclick="toggleSavePost('${p.id}')">
+                <i class="${isSaved ? "fa-solid" : "fa-regular"} fa-bookmark"></i> ${isSaved ? "Kaydedildi" : "Kaydet"} (${p.saves || 0})
+              </button>
+              <button class="action-btn" onclick="openReviewModal('${p.id}', '${(p.title || "").replace(/'/g, "")}')">
+                <i class="fa-regular fa-comment"></i> Yorum / Şikayet
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
     function renderFeed() {
       const box = document.getElementById("feedList");
       if (!allPosts.length) {
         box.innerHTML = `<div class="card card-pad" style="text-align:center;color:var(--muted);">Henüz paylaşılan haber yok.</div>`;
         return;
       }
-      // Sponsored posts first
       const sorted = [...allPosts].sort((a, b) => (b.sponsored ? 1 : 0) - (a.sponsored ? 1 : 0));
-      box.innerHTML = sorted.map(p => {
-        const biz = allBiz.find(b => b.id === p.authorId);
-        if (biz && biz.banned) return "";
-        const isAdminPost = p.authorType === "admin";
-        const authorName = isAdminPost ? adminProfile.name : (biz?.name || p.authorName || "İşletme");
-        const authorAvatar = isAdminPost ? adminProfile.avatar : `https://ui-avatars.com/api/?name=${encodeURIComponent(authorName)}&background=0f172a&color=fff`;
-        const hasBlue = isAdminPost || (biz && biz.blueTick);
-        const avgStar = p.ratingCount ? (p.ratingSum / p.ratingCount).toFixed(1) : "0.0";
-        return `
-          <article class="card">
-            <div class="post-header">
-              <div class="post-user" onclick="${isAdminPost ? "openAdminProfile()" : `openBizProfile('${p.authorId}')`}">
-                <img class="avatar" src="${authorAvatar}" />
-                <div>
-                  <div class="name-row">
-                    ${authorName}
-                    ${hasBlue ? `<i class="fa-solid fa-circle-check blue-tick" title="Doğrulanmış"></i>` : ""}
-                  </div>
-                  <div style="font-size:0.75rem;color:var(--muted);">${p.location || (biz?.location || "Konum belirtilmedi")}</div>
-                </div>
-              </div>
-              ${p.sponsored ? `<span class="sponsor-tag"><i class="fa-solid fa-star"></i> Sponsorlu</span>` : ""}
-            </div>
-            ${p.imageUrl ? `<img class="post-img" src="${p.imageUrl}" loading="lazy" />` : ""}
-            <div class="post-body">
-              <div class="post-title">${p.title || ""}</div>
-              <div class="post-desc">${p.desc || ""}</div>
-              <div class="post-meta">
-                <span class="stars"><i class="fa-solid fa-star"></i> ${avgStar} (${p.ratingCount || 0})</span>
-                <span><i class="fa-solid fa-eye"></i> ${p.views || 0} izlenme</span>
-              </div>
-            </div>
-            <div class="post-actions">
-              <div class="action-group">
-                <button class="action-btn" onclick="likePost('${p.id}')"><i class="fa-solid fa-heart" style="color:var(--danger);"></i> ${p.likes || 0}</button>
-                <button class="action-btn" onclick="savePost('${p.id}')"><i class="fa-solid fa-bookmark" style="color:var(--primary);"></i> ${p.saves || 0}</button>
-                <button class="action-btn" onclick="openReviewModal('${p.id}', '${(p.title || "").replace(/'/g, "")}')"><i class="fa-solid fa-comment"></i> Yorum / Şikayet</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
+      box.innerHTML = sorted.map(buildPostCardHTML).join("");
+    }
+
+    function renderCollections() {
+      const box = document.getElementById("collectionsList");
+      const savedPosts = allPosts.filter(p => savedIds.has(p.id));
+      box.innerHTML = savedPosts.length
+        ? savedPosts.map(buildPostCardHTML).join("")
+        : `<div class="card card-pad" style="text-align:center;color:var(--muted);">Koleksiyonunuzda henüz kayıtlı haber yok.</div>`;
     }
 
     function renderBusinesses() {
@@ -672,9 +746,11 @@
       `).join("") : `<div class="card card-pad">Kayıtlı işletme yok.</div>`;
     }
 
-    // --- INSTAGRAM-STYLE PROFILES (Admin & Business ONLY) ---
+    // --- INSTAGRAM PROFILES WITH FOLLOW / UNFOLLOW ---
     function openAdminProfile() {
+      window._lastProfileType = "admin";
       const posts = allPosts.filter(p => p.authorType === "admin");
+      const isFollowing = followingIds.has("admin");
       document.getElementById("profileContent").innerHTML = `
         <div class="profile-head">
           <img class="avatar avatar-lg" src="${adminProfile.avatar}" />
@@ -689,7 +765,9 @@
             </div>
           </div>
         </div>
-        <button class="btn btn-primary btn-block btn-sm" onclick="followAdmin()"><i class="fa-solid fa-user-plus"></i> Takip Et</button>
+        <button class="btn ${isFollowing ? "btn-outline" : "btn-primary"} btn-block btn-sm" onclick="toggleFollowAdmin()">
+          <i class="fa-solid ${isFollowing ? "fa-user-check" : "fa-user-plus"}"></i> ${isFollowing ? "Takipten Çık" : "Takip Et"}
+        </button>
         <div class="ig-grid">
           ${posts.map(p => p.imageUrl ? `<img src="${p.imageUrl}" />` : "").join("")}
         </div>
@@ -697,20 +775,29 @@
       goTab("profile");
     }
 
-    async function followAdmin() {
+    async function toggleFollowAdmin() {
+      const isFollowing = followingIds.has("admin");
+      const delta = isFollowing ? -1 : 1;
+      if (isFollowing) followingIds.delete("admin");
+      else followingIds.add("admin");
+      persistLocalSets();
       await db.collection("settings").doc("adminProfile").set({
-        followers: firebase.firestore.FieldValue.increment(1)
+        followers: firebase.firestore.FieldValue.increment(delta)
       }, { merge: true });
-      showToast("Takip edildi!");
-      setTimeout(openAdminProfile, 300);
+      showToast(isFollowing ? "Takipten çıkıldı." : "Takip edildi!");
+      openAdminProfile();
     }
 
     function openBizProfile(bizId) {
+      window._lastProfileType = "biz";
+      window._lastBizId = bizId;
       const biz = allBiz.find(b => b.id === bizId);
       if (!biz) return;
       const posts = allPosts.filter(p => p.authorId === bizId);
       const totalViews = posts.reduce((s, p) => s + (p.views || 0), 0);
       const totalSaves = posts.reduce((s, p) => s + (p.saves || 0), 0);
+      const isFollowing = followingIds.has(bizId);
+
       document.getElementById("profileContent").innerHTML = `
         <div class="profile-head">
           <img class="avatar avatar-lg" src="https://ui-avatars.com/api/?name=${encodeURIComponent(biz.name)}&background=0f172a&color=fff" />
@@ -725,7 +812,9 @@
             </div>
           </div>
         </div>
-        <button class="btn btn-primary btn-block btn-sm" onclick="followBiz('${biz.id}')"><i class="fa-solid fa-user-plus"></i> Takip Et</button>
+        <button class="btn ${isFollowing ? "btn-outline" : "btn-primary"} btn-block btn-sm" onclick="toggleFollowBiz('${biz.id}')">
+          <i class="fa-solid ${isFollowing ? "fa-user-check" : "fa-user-plus"}"></i> ${isFollowing ? "Takipten Çık" : "Takip Et"}
+        </button>
         <div class="ig-grid">
           ${posts.map(p => p.imageUrl ? `<img src="${p.imageUrl}" />` : "").join("")}
         </div>
@@ -733,32 +822,60 @@
       goTab("profile");
     }
 
-    async function followBiz(bizId) {
+    async function toggleFollowBiz(bizId) {
+      const isFollowing = followingIds.has(bizId);
+      const delta = isFollowing ? -1 : 1;
+      if (isFollowing) followingIds.delete(bizId);
+      else followingIds.add(bizId);
+      persistLocalSets();
       await db.collection("businesses").doc(bizId).update({
-        followers: firebase.firestore.FieldValue.increment(1)
+        followers: firebase.firestore.FieldValue.increment(delta)
       });
-      showToast("İşletme takip edildi!");
-      setTimeout(() => openBizProfile(bizId), 300);
+      showToast(isFollowing ? "Takipten çıkıldı." : "İşletme takip edildi!");
+      openBizProfile(bizId);
     }
 
-    // --- INTERACTIONS ---
-    async function likePost(id) {
-      await db.collection("posts").doc(id).update({ likes: firebase.firestore.FieldValue.increment(1) });
-      showToast("Beğenildi!");
-    }
-    async function savePost(id) {
-      await db.collection("posts").doc(id).update({ saves: firebase.firestore.FieldValue.increment(1) });
-      showToast("Kaydedildi!");
+    // --- LIKE & SAVE TOGGLE ---
+    async function toggleLikePost(id, isDoubleClick) {
+      const alreadyLiked = likedIds.has(id);
+      if (isDoubleClick) {
+        const burst = document.getElementById("burst_" + id);
+        if (burst) {
+          burst.classList.add("show");
+          setTimeout(() => burst.classList.remove("show"), 550);
+        }
+      }
+      const delta = alreadyLiked ? -1 : 1;
+      if (alreadyLiked) likedIds.delete(id);
+      else likedIds.add(id);
+      persistLocalSets();
+      await db.collection("posts").doc(id).update({
+        likes: firebase.firestore.FieldValue.increment(delta)
+      });
+      showToast(alreadyLiked ? "Beğeni geri alındı." : "Beğenildi!");
     }
 
+    async function toggleSavePost(id) {
+      const alreadySaved = savedIds.has(id);
+      const delta = alreadySaved ? -1 : 1;
+      if (alreadySaved) savedIds.delete(id);
+      else savedIds.add(id);
+      persistLocalSets();
+      await db.collection("posts").doc(id).update({
+        saves: firebase.firestore.FieldValue.increment(delta)
+      });
+      showToast(alreadySaved ? "Koleksiyondan çıkarıldı." : "Koleksiyonuma kaydedildi!");
+      if (!document.getElementById("view-collections").classList.contains("hidden")) renderCollections();
+    }
+
+    // --- REVIEWS & COMPLAINT ---
     async function openReviewModal(postId, title) {
       activePostIdForReview = postId;
       document.getElementById("reviewModalTitle").textContent = title || "Yorum & Değerlendirme";
       openModal("reviewModal");
       await db.collection("posts").doc(postId).update({ views: firebase.firestore.FieldValue.increment(1) });
       const snap = await db.collection("posts").doc(postId).collection("reviews").orderBy("createdAt", "desc").get();
-      const box = document.getElementById("reviewsList");
-      box.innerHTML = snap.docs.length ? snap.docs.map(d => {
+      document.getElementById("reviewsList").innerHTML = snap.docs.length ? snap.docs.map(d => {
         const r = d.data();
         return `<div style="border-top:1px solid var(--border);padding:8px 0;">
           <strong>${r.userName}</strong> <span class="stars">${"★".repeat(r.stars || 5)}</span>
@@ -894,7 +1011,6 @@
       }
     }
 
-    // --- CREATE POST ---
     async function createPost(authorType) {
       const isAdmin = authorType === "admin";
       const title = document.getElementById(isAdmin ? "aPostTitle" : "postTitle").value.trim();
@@ -918,7 +1034,6 @@
       showToast("Yayınlandı!");
     }
 
-    // --- NOTIFICATIONS ---
     function listenNotifications() {
       if (!currentUser) {
         document.getElementById("notifBadge").classList.add("hidden");
@@ -950,17 +1065,13 @@
       openModal("notifModal");
     }
 
-    // --- ADMIN PANEL ---
+    // --- ADMIN ---
     function unlockAdmin() {
-      const p = document.getElementById("adminPassInput").value;
-      if (p === ADMIN_PASS) {
-        adminUnlocked = true;
+      if (document.getElementById("adminPassInput").value === ADMIN_PASS) {
         document.getElementById("adminLock").classList.add("hidden");
         document.getElementById("adminBody").classList.remove("hidden");
         showToast("Admin paneli açıldı");
-      } else {
-        showToast("Hatalı şifre!");
-      }
+      } else showToast("Hatalı şifre!");
     }
 
     function switchAdminTab(tab, el) {
@@ -998,14 +1109,8 @@
       `).join("");
     }
 
-    async function toggleSponsor(id, val) {
-      await db.collection("posts").doc(id).update({ sponsored: val });
-      showToast("Güncellendi");
-    }
-    async function deletePost(id) {
-      await db.collection("posts").doc(id).delete();
-      showToast("Silindi");
-    }
+    async function toggleSponsor(id, val) { await db.collection("posts").doc(id).update({ sponsored: val }); showToast("Güncellendi"); }
+    async function deletePost(id) { await db.collection("posts").doc(id).delete(); showToast("Silindi"); }
     async function updatePostStats(id) {
       await db.collection("posts").doc(id).update({
         views: Number(document.getElementById("ev_" + id).value),
@@ -1036,14 +1141,8 @@
       `;
     }
 
-    async function toggleBlueTick(id, val) {
-      await db.collection("businesses").doc(id).update({ blueTick: val });
-      showToast("Mavi tik güncellendi");
-    }
-    async function toggleBan(id, val) {
-      await db.collection("businesses").doc(id).update({ banned: val });
-      showToast("Yasak durumu güncellendi");
-    }
+    async function toggleBlueTick(id, val) { await db.collection("businesses").doc(id).update({ blueTick: val }); showToast("Mavi tik güncellendi"); }
+    async function toggleBan(id, val) { await db.collection("businesses").doc(id).update({ banned: val }); showToast("Yasak durumu güncellendi"); }
 
     function renderAdminHalk() {
       document.getElementById("adminHalkTable").innerHTML = `
@@ -1057,8 +1156,7 @@
     }
 
     function populateNotifTargets() {
-      const sel = document.getElementById("notifTarget");
-      sel.innerHTML = [
+      document.getElementById("notifTarget").innerHTML = [
         ...allBiz.map(b => `<option value="${b.id}">[İşletme] ${b.name} (${b.phone})</option>`),
         ...allHalk.map(u => `<option value="${u.id}">[Halk] ${u.name} (${u.phone})</option>`)
       ].join("");
@@ -1076,9 +1174,14 @@
     }
 
     async function saveAdminProfile() {
-      const file = document.getElementById("apFile").files[0];
+      showToast("Kaydediliyor...");
+      const apFile = document.getElementById("apFile").files[0];
+      const logoFile = document.getElementById("appLogoFile").files[0];
       let avatar = adminProfile.avatar;
-      if (file) avatar = await uploadImgBB(file);
+      let appLogo = adminProfile.appLogo;
+      if (apFile) avatar = await uploadImgBB(apFile);
+      if (logoFile) appLogo = await uploadImgBB(logoFile);
+
       await db.collection("settings").doc("adminProfile").set({
         name: document.getElementById("apName").value.trim(),
         bio: document.getElementById("apBio").value.trim(),
@@ -1086,9 +1189,12 @@
         views: Number(document.getElementById("apViews").value),
         saves: Number(document.getElementById("apSaves").value),
         posts: Number(document.getElementById("apPosts").value),
-        avatar
+        avatar,
+        appLogo
       }, { merge: true });
-      showToast("Admin profili kaydedildi!");
+
+      applyManifestLogo(appLogo);
+      showToast("Profil ve uygulama logosu kaydedildi!");
     }
 
     init();
